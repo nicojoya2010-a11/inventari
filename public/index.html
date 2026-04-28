@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Inventario Pro</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-icon">▣</span>
+      <span class="brand-name">Inventario<strong>Pro</strong></span>
+    </div>
+    <nav class="nav">
+      <a class="nav-item active" data-tab="dashboard" onclick="showTab('dashboard')">
+        <span class="nav-icon">◈</span> Dashboard
+      </a>
+      <a class="nav-item" data-tab="inventario" onclick="showTab('inventario')">
+        <span class="nav-icon">▦</span> Inventario
+      </a>
+      <a class="nav-item" data-tab="vender" onclick="showTab('vender')">
+        <span class="nav-icon">◎</span> Registrar venta
+      </a>
+      <a class="nav-item" data-tab="historial" onclick="showTab('historial')">
+        <span class="nav-icon">▤</span> Historial
+      </a>
+      <a class="nav-item" data-tab="alertas" onclick="showTab('alertas')">
+        <span class="nav-icon">◉</span> Alertas
+        <span class="badge-alert" id="badge-alertas">0</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">Sistema de inventario v1.0</div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ── DASHBOARD ── -->
+    <section id="tab-dashboard" class="tab active">
+      <header class="page-header">
+        <h1>Dashboard</h1>
+        <p class="page-sub">Resumen general del inventario</p>
+      </header>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon teal">▦</div>
+          <div class="stat-data">
+            <span class="stat-val" id="stat-productos">—</span>
+            <span class="stat-label">Productos</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue">◎</div>
+          <div class="stat-data">
+            <span class="stat-val" id="stat-ventas">—</span>
+            <span class="stat-label">Ventas totales</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">$</div>
+          <div class="stat-data">
+            <span class="stat-val" id="stat-ingresos">—</span>
+            <span class="stat-label">Ingresos</span>
+          </div>
+        </div>
+        <div class="stat-card warn">
+          <div class="stat-icon amber">◉</div>
+          <div class="stat-data">
+            <span class="stat-val" id="stat-alertas">—</span>
+            <span class="stat-label">Alertas de stock</span>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2 class="panel-title">Últimas ventas</h2>
+        <table class="data-table" id="tabla-recientes">
+          <thead><tr><th>Producto</th><th>Cant.</th><th>Total</th><th>Fecha</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── INVENTARIO ── -->
+    <section id="tab-inventario" class="tab">
+      <header class="page-header">
+        <h1>Inventario</h1>
+        <button class="btn-primary" onclick="abrirModal()">+ Agregar producto</button>
+      </header>
+      <div class="search-bar">
+        <input type="text" id="buscador" placeholder="Buscar por nombre o categoría…" oninput="filtrarProductos()"/>
+      </div>
+      <div class="panel">
+        <table class="data-table" id="tabla-inventario">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Categoría</th>
+              <th>Precio</th>
+              <th>Stock</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── VENDER ── -->
+    <section id="tab-vender" class="tab">
+      <header class="page-header">
+        <h1>Registrar venta</h1>
+        <p class="page-sub">El valor se completa automáticamente al seleccionar un producto</p>
+      </header>
+      <div class="panel form-panel">
+        <form id="form-venta" onsubmit="registrarVenta(event)">
+          <div class="form-group">
+            <label>Producto</label>
+            <select id="sel-producto" required onchange="autocompletarVenta()">
+              <option value="">— Seleccionar producto —</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Precio unitario</label>
+              <input type="text" id="precio-auto" readonly placeholder="Se completa automáticamente" class="readonly-field"/>
+            </div>
+            <div class="form-group">
+              <label>Stock disponible</label>
+              <input type="text" id="stock-auto" readonly placeholder="—" class="readonly-field"/>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Cantidad a vender</label>
+              <input type="number" id="cantidad-venta" min="1" required placeholder="0" oninput="calcularTotal()"/>
+            </div>
+            <div class="form-group">
+              <label>Total a cobrar</label>
+              <input type="text" id="total-auto" readonly placeholder="—" class="readonly-field total-field"/>
+            </div>
+          </div>
+          <div id="msg-venta" class="msg" style="display:none"></div>
+          <button type="submit" class="btn-primary full-width">Registrar venta</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ── HISTORIAL ── -->
+    <section id="tab-historial" class="tab">
+      <header class="page-header">
+        <h1>Historial de ventas</h1>
+      </header>
+      <div class="panel">
+        <table class="data-table" id="tabla-historial">
+          <thead>
+            <tr><th>#</th><th>Producto</th><th>Cant.</th><th>Precio unit.</th><th>Total</th><th>Fecha</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── ALERTAS ── -->
+    <section id="tab-alertas" class="tab">
+      <header class="page-header">
+        <h1>Alertas de stock</h1>
+        <p class="page-sub">Productos que requieren reabastecimiento</p>
+      </header>
+      <div id="alertas-container"></div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: Agregar / Editar producto -->
+  <div id="modal-overlay" class="modal-overlay" onclick="cerrarModal(event)">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-titulo">Agregar producto</h2>
+        <button class="modal-close" onclick="cerrarModal()">✕</button>
+      </div>
+      <form id="form-producto" onsubmit="guardarProducto(event)">
+        <input type="hidden" id="prod-id"/>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nombre *</label>
+            <input type="text" id="prod-nombre" required/>
+          </div>
+          <div class="form-group">
+            <label>Categoría</label>
+            <input type="text" id="prod-categoria" placeholder="General"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Descripción</label>
+          <input type="text" id="prod-descripcion"/>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Precio *</label>
+            <input type="number" id="prod-precio" min="0" step="0.01" required/>
+          </div>
+          <div class="form-group">
+            <label>Stock *</label>
+            <input type="number" id="prod-stock" min="0" required/>
+          </div>
+          <div class="form-group">
+            <label>Stock mínimo</label>
+            <input type="number" id="prod-stock-min" min="0" value="5"/>
+          </div>
+        </div>
+        <div id="msg-prod" class="msg" style="display:none"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="cerrarModal()">Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
